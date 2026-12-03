@@ -1,0 +1,9 @@
+[project]
+name = "ip-threat-enrichment"
+version = "1.0.0"
+description = "REST API that enriches suspicious IPs with AbuseIPDB data, scores their risk and manages a watchlist."
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

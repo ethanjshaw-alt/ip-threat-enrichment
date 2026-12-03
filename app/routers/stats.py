@@ -21,7 +21,7 @@ def stats(
     top: Annotated[int, Query(ge=1, le=50, description="How many top-risk IPs to return")] = 10,
 ) -> StatsOut:
     def counts(column) -> dict[object, int]:  # type: ignore[no-untyped-def]
-        return dict(db.execute(select(column, func.count()).group_by(column)).tuples().all())
+        return dict(db.execute(select(column, func.count()).group_by(column)).all())  # type: ignore[arg-type]
 
     tier_counts = counts(WatchlistEntry.risk_tier)
     status_counts = counts(WatchlistEntry.status)
