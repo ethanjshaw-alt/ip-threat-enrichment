@@ -12,6 +12,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from app.config import get_settings
+from app.database import init_db
 from app.errors import register_error_handlers
 from app.routers import health
 
@@ -29,6 +30,7 @@ def configure_logging(level: str) -> None:
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     settings = get_settings()
     configure_logging(settings.log_level)
+    init_db()
     if settings.demo_mode:
         logger.warning(
             "DEMO MODE: no ABUSEIPDB_API_KEY set - using offline sample responses (app/fixtures)."
