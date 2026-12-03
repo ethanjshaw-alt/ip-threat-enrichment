@@ -1,0 +1,16 @@
+# Web framework + server
+fastapi==0.165.0
+uvicorn[standard]==0.55.0
+python-multipart==0.0.34   # needed by FastAPI for file uploads (/import/log)
+jinja2==3.1.6              # dashboard template
+
+# Data / config
+sqlalchemy==2.1.9
+pydantic==2.14.4
+pydantic-settings==2.16.3
+
+# HTTP client for AbuseIPDB (also used by FastAPI's TestClient)
+httpx==0.29.0
+
+# Tests
+pytest==9.2.0

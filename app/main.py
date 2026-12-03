@@ -1,0 +1,52 @@
+"""FastAPI application entry point.
+
+Run with:  uvicorn app.main:app --reload
+"""
+
+from __future__ import annotations
+
+import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+
+from app.config import get_settings
+from app.errors import register_error_handlers
+from app.routers import health
+
+logger = logging.getLogger("app")
+
+
+def configure_logging(level: str) -> None:
+    logging.basicConfig(
+        level=level.upper(),
+        format="%(asctime)s %(levelname)-8s %(name)s: %(message)s",
+    )
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    settings = get_settings()
+    configure_logging(settings.log_level)
+    if settings.demo_mode:
+        logger.warning(
+            "DEMO MODE: no ABUSEIPDB_API_KEY set - using offline sample responses (app/fixtures)."
+        )
+    else:
+        logger.info("LIVE MODE: enrichment calls go to %s", settings.abuseipdb_base_url)
+    yield
+
+
+settings = get_settings()
+app = FastAPI(
+    title=settings.app_name,
+    version=settings.app_version,
+    description=(
+        "Enrich suspicious IP addresses with AbuseIPDB threat intelligence, score their risk, "
+        "and manage an analyst watchlist."
+    ),
+    lifespan=lifespan,
+)
+register_error_handlers(app)
+app.include_router(health.router)
