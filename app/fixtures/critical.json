@@ -1,0 +1,38 @@
+{
+  "_demo": {"last_reported_days_ago": 0},
+  "data": {
+    "ipAddress": "193.32.162.157",
+    "isPublic": true,
+    "ipVersion": 4,
+    "isWhitelisted": false,
+    "abuseConfidenceScore": 100,
+    "countryCode": "NL",
+    "countryName": "Netherlands",
+    "usageType": "Data Center/Web Hosting/Transit",
+    "isp": "Example Bulletproof Hosting",
+    "domain": "example-bph.net",
+    "hostnames": [],
+    "isTor": false,
+    "totalReports": 1843,
+    "numDistinctUsers": 412,
+    "lastReportedAt": "2026-12-03T05:58:10+00:00",
+    "reports": [
+      {
+        "reportedAt": "2026-12-03T05:58:10+00:00",
+        "comment": "GET /wp-login.php brute force; GET /.env probing",
+        "categories": [21, 18],
+        "reporterId": 1102,
+        "reporterCountryCode": "FR",
+        "reporterCountryName": "France"
+      },
+      {
+        "reportedAt": "2026-12-03T05:41:27+00:00",
+        "comment": "Mass SSH credential stuffing",
+        "categories": [18, 22],
+        "reporterId": 7781,
+        "reporterCountryCode": "SG",
+        "reporterCountryName": "Singapore"
+      }
+    ]
+  }
+}

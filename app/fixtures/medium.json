@@ -1,0 +1,38 @@
+{
+  "_demo": {"last_reported_days_ago": 41},
+  "data": {
+    "ipAddress": "45.33.32.156",
+    "isPublic": true,
+    "ipVersion": 4,
+    "isWhitelisted": false,
+    "abuseConfidenceScore": 34,
+    "countryCode": "US",
+    "countryName": "United States of America",
+    "usageType": "Data Center/Web Hosting/Transit",
+    "isp": "Akamai Technologies Inc.",
+    "domain": "linode.com",
+    "hostnames": [],
+    "isTor": false,
+    "totalReports": 9,
+    "numDistinctUsers": 6,
+    "lastReportedAt": "2026-10-23T08:14:02+00:00",
+    "reports": [
+      {
+        "reportedAt": "2026-10-23T08:14:02+00:00",
+        "comment": "Port scan on tcp/22, tcp/80, tcp/443",
+        "categories": [14],
+        "reporterId": 10231,
+        "reporterCountryCode": "DE",
+        "reporterCountryName": "Germany"
+      },
+      {
+        "reportedAt": "2026-10-02T19:40:51+00:00",
+        "comment": "Repeated SYN scans against firewall",
+        "categories": [14, 15],
+        "reporterId": 55120,
+        "reporterCountryCode": "NL",
+        "reporterCountryName": "Netherlands"
+      }
+    ]
+  }
+}

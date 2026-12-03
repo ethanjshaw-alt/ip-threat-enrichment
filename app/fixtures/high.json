@@ -1,0 +1,38 @@
+{
+  "_demo": {"last_reported_days_ago": 2},
+  "data": {
+    "ipAddress": "45.155.205.233",
+    "isPublic": true,
+    "ipVersion": 4,
+    "isWhitelisted": false,
+    "abuseConfidenceScore": 78,
+    "countryCode": "RU",
+    "countryName": "Russian Federation",
+    "usageType": "Data Center/Web Hosting/Transit",
+    "isp": "Example Hosting Ltd",
+    "domain": "example-hosting.ru",
+    "hostnames": [],
+    "isTor": false,
+    "totalReports": 64,
+    "numDistinctUsers": 27,
+    "lastReportedAt": "2026-12-01T03:22:47+00:00",
+    "reports": [
+      {
+        "reportedAt": "2026-12-01T03:22:47+00:00",
+        "comment": "sshd: Failed password for invalid user admin from 45.155.205.233 port 50122",
+        "categories": [18, 22],
+        "reporterId": 33410,
+        "reporterCountryCode": "US",
+        "reporterCountryName": "United States of America"
+      },
+      {
+        "reportedAt": "2026-11-30T22:05:13+00:00",
+        "comment": "SSH brute force, 312 attempts in 10 minutes",
+        "categories": [18, 22],
+        "reporterId": 87012,
+        "reporterCountryCode": "GB",
+        "reporterCountryName": "United Kingdom of Great Britain and Northern Ireland"
+      }
+    ]
+  }
+}

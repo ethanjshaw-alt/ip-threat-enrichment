@@ -1,0 +1,30 @@
+{
+  "_demo": {"last_reported_days_ago": 1},
+  "data": {
+    "ipAddress": "185.220.101.1",
+    "isPublic": true,
+    "ipVersion": 4,
+    "isWhitelisted": false,
+    "abuseConfidenceScore": 100,
+    "countryCode": "DE",
+    "countryName": "Germany",
+    "usageType": "Reserved",
+    "isp": "Example Tor Relay Association",
+    "domain": "example-tor-relays.org",
+    "hostnames": ["tor-exit-1.example-tor-relays.org"],
+    "isTor": true,
+    "totalReports": 2310,
+    "numDistinctUsers": 506,
+    "lastReportedAt": "2026-12-02T11:30:00+00:00",
+    "reports": [
+      {
+        "reportedAt": "2026-12-02T11:30:00+00:00",
+        "comment": "Tor exit node: SQL injection attempts against /search",
+        "categories": [21, 16],
+        "reporterId": 4410,
+        "reporterCountryCode": "CA",
+        "reporterCountryName": "Canada"
+      }
+    ]
+  }
+}
