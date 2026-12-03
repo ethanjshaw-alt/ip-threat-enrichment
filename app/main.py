@@ -14,7 +14,8 @@ from fastapi import FastAPI
 from app.config import get_settings
 from app.database import init_db
 from app.errors import register_error_handlers
-from app.routers import health
+from app.middleware import BodySizeLimitMiddleware
+from app.routers import health, ips, stats
 
 logger = logging.getLogger("app")
 
@@ -51,4 +52,9 @@ app = FastAPI(
     lifespan=lifespan,
 )
 register_error_handlers(app)
+# Allow the configured upload size plus headroom for multipart framing.
+app.add_middleware(BodySizeLimitMiddleware, max_body_bytes=settings.max_upload_bytes + 64 * 1024)
+
+app.include_router(ips.router)
+app.include_router(stats.router)
 app.include_router(health.router)

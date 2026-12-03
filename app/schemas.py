@@ -10,7 +10,7 @@ import re
 from datetime import datetime
 from typing import Annotated
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
 
 from app.models import RiskTier, Source, Status
 from app.validation import parse_public_ip
@@ -59,8 +59,18 @@ class IPPatch(StrictInput):
     """Body for PATCH /ips/{id}: only the fields you send are changed."""
 
     status: Status | None = None
-    notes: Notes = None
+    notes: Notes = None  # send null to clear the notes
     tags: Tags | None = None
+
+    @model_validator(mode="after")
+    def _no_null_status_or_tags(self) -> "IPPatch":
+        if "status" in self.model_fields_set and self.status is None:
+            raise ValueError("'status' cannot be null.")
+        if "tags" in self.model_fields_set and self.tags is None:
+            raise ValueError("'tags' cannot be null; send [] to clear all tags.")
+        if not self.model_fields_set:
+            raise ValueError("Provide at least one of: status, notes, tags.")
+        return self
 
 
 class IPReplace(StrictInput):
@@ -134,12 +144,22 @@ class RejectedIP(BaseModel):
     reason: str
 
 
+class FailedEnrichment(BaseModel):
+    ip_address: str
+    id: int | None = None
+    reason: str
+
+
 class BulkResult(BaseModel):
     """Per-IP outcome of a bulk add or log import."""
 
     added: list[WatchlistEntryOut]
     already_exists: list[ExistingIP]
     rejected: list[RejectedIP]
+    enrichment_failed: list[FailedEnrichment] = Field(
+        default_factory=list,
+        description="Added, but not enriched (e.g. AbuseIPDB rate limit). Use POST /ips/{id}/refresh later.",
+    )
     summary: dict[str, int]
 
 
