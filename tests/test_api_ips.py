@@ -232,6 +232,12 @@ def test_delete(client: TestClient, add_ip: Any) -> None:
     assert_error(client.delete(f"/ips/{entry_id}"), 404, "not_found")
 
 
+def test_deleted_ids_are_not_reused(client: TestClient, add_ip: Any) -> None:
+    first = add_ip("8.8.8.8")
+    client.delete(f"/ips/{first['id']}")
+    assert add_ip("1.1.1.1")["id"] != first["id"]
+
+
 # --- POST /ips/{id}/refresh --------------------------------------------------
 def test_refresh_bypasses_cache_and_rescores(
     client: TestClient, add_ip: Any, fake_client: FakeAbuseIPDBClient

@@ -68,6 +68,9 @@ class WatchlistEntry(Base):
     """One IP address the analyst is tracking, plus its latest enrichment and risk score."""
 
     __tablename__ = "watchlist_entries"
+    # AUTOINCREMENT: ids of deleted entries are never reused, so an old id in a ticket
+    # or note can't silently start pointing at a different IP.
+    __table_args__ = {"sqlite_autoincrement": True}
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     ip_address: Mapped[str] = mapped_column(String(45), unique=True, index=True)
