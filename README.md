@@ -133,7 +133,7 @@ Demo mode needs no API key and no internet. Follow the commands for your operati
 
 ```powershell
 # 1. Clone the project and go into it
-git clone <repository-url> ip-threat-enrichment
+git clone https://github.com/ethanjshaw-alt/ip-threat-enrichment.git ip-threat-enrichment
 cd ip-threat-enrichment
 
 # 2. Create a virtual environment
@@ -156,7 +156,7 @@ uvicorn app.main:app --reload
 
 ```bash
 # 1. Clone the project and go into it
-git clone <repository-url> ip-threat-enrichment
+git clone https://github.com/ethanjshaw-alt/ip-threat-enrichment.git ip-threat-enrichment
 cd ip-threat-enrichment
 
 # 2. Create and activate a virtual environment
