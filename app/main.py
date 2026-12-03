@@ -15,7 +15,7 @@ from app.config import get_settings
 from app.database import init_db
 from app.errors import register_error_handlers
 from app.middleware import BodySizeLimitMiddleware
-from app.routers import health, ips, stats
+from app.routers import health, imports, ips, stats
 
 logger = logging.getLogger("app")
 
@@ -56,5 +56,6 @@ register_error_handlers(app)
 app.add_middleware(BodySizeLimitMiddleware, max_body_bytes=settings.max_upload_bytes + 64 * 1024)
 
 app.include_router(ips.router)
+app.include_router(imports.router)
 app.include_router(stats.router)
 app.include_router(health.router)

@@ -20,8 +20,10 @@ MAX_TAGS = 20
 _TAG_RE = re.compile(r"^[a-z0-9][a-z0-9_.:-]{0,31}$")
 
 
-def _validate_tags(tags: list[str]) -> list[str]:
+def validate_tags(tags: list[str]) -> list[str]:
     """Normalise tags: lowercase, trimmed, de-duplicated (order kept), restricted charset."""
+    if len(tags) > MAX_TAGS:
+        raise ValueError(f"Too many tags: at most {MAX_TAGS} are allowed.")
     cleaned: list[str] = []
     for tag in tags:
         t = tag.strip().lower()
@@ -35,7 +37,7 @@ def _validate_tags(tags: list[str]) -> list[str]:
 
 
 PublicIP = Annotated[str, AfterValidator(parse_public_ip)]
-Tags = Annotated[list[str], Field(max_length=MAX_TAGS), AfterValidator(_validate_tags)]
+Tags = Annotated[list[str], Field(max_length=MAX_TAGS), AfterValidator(validate_tags)]
 Notes = Annotated[str | None, Field(max_length=MAX_NOTES_LENGTH)]
 
 
