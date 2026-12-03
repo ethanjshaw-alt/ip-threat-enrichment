@@ -8,14 +8,16 @@ from __future__ import annotations
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 
 from app.config import get_settings
 from app.database import init_db
 from app.errors import register_error_handlers
 from app.middleware import BodySizeLimitMiddleware
-from app.routers import health, imports, ips, stats
+from app.routers import dashboard, health, imports, ips, stats
 
 logger = logging.getLogger("app")
 
@@ -59,3 +61,5 @@ app.include_router(ips.router)
 app.include_router(imports.router)
 app.include_router(stats.router)
 app.include_router(health.router)
+app.include_router(dashboard.router)
+app.mount("/static", StaticFiles(directory=Path(__file__).resolve().parent / "static"), name="static")

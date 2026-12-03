@@ -68,8 +68,10 @@ block or investigate.
 - **Filtering, sorting and pagination** on the watchlist, plus a `/stats` summary endpoint.
 - **Security-minded design**: strict input validation, size limits, no stack traces in responses, the
   secret API key is never logged (see [section 10](#10-security-decisions)).
-- **166 automated tests** (pytest) that run with no API key and no internet.
+- **170 automated tests** (pytest) that run with no API key and no internet.
 - **Docker** and **docker compose** support.
+- **Web dashboard** at `/dashboard`: the watchlist as a table color-coded by risk tier, with filters, an
+  "add IP" box, log upload, status changes, refresh and delete.
 
 ## 3. Project structure
 
@@ -90,12 +92,15 @@ ip-threat-enrichment/
 │   │   ├── ips.py            #   /ips CRUD, /ips/bulk, /ips/{id}/refresh
 │   │   ├── imports.py        #   /import/log
 │   │   ├── stats.py          #   /stats
-│   │   └── health.py         #   /health
+│   │   ├── health.py         #   /health
+│   │   └── dashboard.py      #   /dashboard page (and / redirects to it)
 │   ├── services/             # Business logic, kept separate from HTTP code
 │   │   ├── abuseipdb.py      #   Live AbuseIPDB client (429 back-off) and offline demo client
 │   │   ├── enrichment.py     #   Cache lookup → AbuseIPDB → risk score → update entry
 │   │   └── watchlist.py      #   Add one / add many IPs (shared by POST, bulk and import)
-│   └── fixtures/             # Demo-mode sample AbuseIPDB responses (JSON) + README
+│   ├── fixtures/             # Demo-mode sample AbuseIPDB responses (JSON) + README
+│   ├── templates/            # dashboard.html (Jinja2 template)
+│   └── static/               # dashboard.js and dashboard.css
 ├── tests/                    # pytest suite (unit tests + API tests), conftest.py has the fixtures
 ├── samples/                  # Example auth.log and access.log for trying the log import
 ├── .env.example              # Template for your .env (copy it; never commit .env)
@@ -178,9 +183,13 @@ Then open in your browser:
 
 | URL | What it is |
 |---|---|
+| <http://127.0.0.1:8000/dashboard> | **Dashboard**: the watchlist in a web page (also opened by <http://127.0.0.1:8000/>) |
 | <http://127.0.0.1:8000/docs> | **Swagger UI**: interactive docs where you can try every endpoint ("Try it out") |
 | <http://127.0.0.1:8000/redoc> | Alternative read-only API docs |
 | <http://127.0.0.1:8000/health> | Health check, shows `"mode": "demo"` |
+
+**Quick demo in the dashboard:** open `/dashboard`, choose `samples/auth.log` under *Import log file*,
+click *Import*, then click any row to see why it got its score.
 
 **Quick demo in Swagger UI:** expand `POST /import/log` → *Try it out* → choose the file
 `samples/auth.log` → *Execute*. Then try `GET /ips` and `GET /stats`.
@@ -267,6 +276,7 @@ docker run --rm -p 8000:8000 ip-threat-enrichment
 | `POST` | `/import/log` | Upload a log file; every public IP in it is added |
 | `GET` | `/stats` | Counts by tier/status/source and the riskiest IPs |
 | `GET` | `/health` | App status and demo/live mode |
+| `GET` | `/dashboard` | Web dashboard (HTML, not part of the JSON API) |
 
 The examples use `curl` as on Mac/Linux or Git Bash. **On Windows PowerShell**, type `curl.exe` instead of
 `curl` and put JSON bodies in a file (`-d "@body.json"`), or simply use the Swagger UI at `/docs`.
@@ -669,6 +679,7 @@ Since this is a security tool, it is built defensively itself:
 | **Logging** | throughout | Every enrichment call (IP, HTTP status, time taken, cache hit/miss), rate-limit events and errors are logged. Demo/live mode is logged at startup. |
 | **Rate limit respected** | `app/services/abuseipdb.py`, `app/services/enrichment.py` | 24h cache. On HTTP 429 the client honours `Retry-After` and makes **no further calls** until it expires. 5xx and network errors are retried with exponential back-off. |
 | **SQL injection safe** | SQLAlchemy ORM | All queries are parameterized. The tag filter's `LIKE` escapes wildcards and validates its input. |
+| **Dashboard hardened against XSS** | `app/static/dashboard.js`, `app/routers/dashboard.py` | Data (ISP names, notes, tags) is inserted with `textContent`, never `innerHTML`. The page is served with a strict `Content-Security-Policy` (no inline scripts, same-origin requests only, no framing) plus `X-Content-Type-Options: nosniff`. |
 | **Least privilege in Docker** | `Dockerfile` | The container runs as an unprivileged user. |
 
 ## 11. Running the tests
@@ -679,7 +690,7 @@ With the virtual environment activated (see section 5):
 pytest
 ```
 
-Expected result: `166 passed`. Use `pytest -v` to see every test name.
+Expected result: `170 passed`. Use `pytest -v` to see every test name.
 
 The tests need **no API key and no internet**. AbuseIPDB is fully mocked: API tests use a fake client, and
 the live client is tested against `httpx.MockTransport`. Each test gets its own temporary SQLite
@@ -695,11 +706,14 @@ database, so your `ip_threat.db` is never touched.
 | `tests/test_api_ips.py` | Every `/ips` endpoint: success, filters, sorting, pagination, 404/409/413/422/429/502 |
 | `tests/test_api_import.py` | Log upload: sample file, existing IPs, size/binary limits, truncation, file names |
 | `tests/test_api_misc.py` | `/health`, `/stats`, error format, no stack-trace leaks, body size limit, OpenAPI docs |
+| `tests/test_dashboard.py` | Dashboard page, security headers, static files |
 
 ## 12. Known limitations and future improvements
 
 **Limitations**
 
+- **The dashboard is deliberately simple:** no pagination beyond 500 rows, no editing of notes/tags
+  (use the API or `/docs`), and it reloads data after each action rather than updating live.
 - **No authentication.** Anyone who can reach the API can change the watchlist. It's meant for local or
   internal use; don't expose it to the internet as it is.
 - **SQLite** is fine for one analyst but not for many concurrent writers. `DATABASE_URL` can point to
