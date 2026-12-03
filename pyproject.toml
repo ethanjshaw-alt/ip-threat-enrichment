@@ -6,4 +6,5 @@ requires-python = ">=3.11"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-ra"
+# no cache dir: lets the tests run inside the read-only Docker image too
+addopts = "-ra -p no:cacheprovider"

@@ -1,0 +1,19 @@
+services:
+  api:
+    build: .
+    image: ip-threat-enrichment:latest
+    container_name: ip-threat-enrichment
+    ports:
+      - "8000:8000"
+    # Optional .env file: if it's missing (or has no ABUSEIPDB_API_KEY) the app runs in demo mode.
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: sqlite:////app/data/ip_threat.db
+    volumes:
+      - ip-data:/app/data # keeps the watchlist between restarts
+    restart: unless-stopped
+
+volumes:
+  ip-data:

@@ -1,0 +1,14 @@
+# Never send secrets or local state into the image
+.env
+*.db
+*.db-journal
+data/
+
+.git/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.vscode/
+.idea/
